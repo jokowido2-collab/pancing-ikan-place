@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fishing Quest Edu - Name of Place (25 Soal)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-body);
+      touch-action: manipulation;
+      background: #0284c7;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-130px); }
+      100% { transform: translateX(calc(100vw + 150px)); }
+    }
+
+    @keyframes boatBob {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-5px) rotate(1.8deg); }
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.94; }
+      50% { transform: translateX(-50%) scale(1.04); opacity: 1; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88) translateY(14px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes floatScore {
+      0% { transform: translateY(0) scale(0.85); opacity: 1; }
+      100% { transform: translateY(-55px) scale(1.18); opacity: 0; }
+    }
+
+    .cloud-anim-1 { animation: floatCloud 42s linear infinite; }
+    .cloud-anim-2 { animation: floatCloud 58s linear infinite -18s; }
+    .cloud-anim-3 { animation: floatCloud 35s linear infinite -8s; }
+
+    .boat-bob {
+      animation: boatBob 3.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    .wave-strip {
+      animation: waveMove 7s linear infinite;
+    }
+
+    .modal-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .floating-score {
+      animation: floatScore 1.1s ease-out forwards;
+      pointer-events: none;
+    }
+
+    .hint-pulse {
+      animation: pulseHint 2.2s ease-in-out infinite;
+    }
+
+    .quiz-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .quiz-scroll::-webkit-scrollbar-thumb {
+      background: rgba(14, 116, 144, 0.35);
+      border-radius: 999px;
+    }
+
+    .btn-tactile {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+    .btn-tactile:active {
+      transform: translateY(3px);
+    }
+
+    canvas#oceanCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="relative w-full h-[100dvh] overflow-hidden select-none">
+
+  <!-- ==================== AREA UTAMA LANGIT & LAUT ==================== -->
+  <div id="gameContainer" class="relative w-full h-full flex flex-col">
+
+    <!-- Area Langit -->
+    <div id="skyArea" class="relative w-full h-[28%] min-h-[155px] bg-gradient-to-b from-sky-400 via-sky-300 to-cyan-100 overflow-hidden shrink-0">
+      <div class="absolute top-3 right-6 sm:right-14 w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-amber-300 shadow-[0_0_40px_rgba(253,224,71,0.85)] border-4 border-amber-200/70"></div>
+
+      <svg class="cloud-anim-1 absolute top-5 left-0 w-24 sm:w-32 text-white/90" viewBox="0 0 120 50" fill="currentColor">
+        <path d="M25,40 H95 A18,18 0 0,0 95,12 A24,24 0 0,0 50,8 A20,20 0 0,0 20,20 A14,14 0 0,0 25,40 Z"/>
+      </svg>
+      <svg class="cloud-anim-2 absolute top-11 left-0 w-20 sm:w-28 text-white/75" viewBox="0 0 120 50" fill="currentColor">
+        <path d="M25,40 H95 A18,18 0 0,0 95,12 A24,24 0 0,0 50,8 A20,20 0 0,0 20,20 A14,14 0 0,0 25,40 Z"/>
+      </svg>
+      <svg class="cloud-anim-3 absolute top-3 left-0 w-16 sm:w-24 text-white/80" viewBox="0 0 120 50" fill="currentColor">
+        <path d="M25,40 H95 A18,18 0 0,0 95,12 A24,24 0 0,0 50,8 A20,20 0 0,0 20,20 A14,14 0 0,0 25,40 Z"/>
+      </svg>
+
+      <!-- Perahu & Karakter Nelayan -->
+      <div id="boatWrapper" class="boat-bob absolute bottom-1 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <svg id="fishermanBoatSvg" class="w-40 sm:w-48 h-28 sm:h-32 overflow-visible" viewBox="0 0 220 140">
+          <g id="fishermanChar">
+            <path d="M84,65 C84,52 112,52 112,65 L115,92 L81,92 Z" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/>
+            <path d="M92,56 L98,64 L104,56" fill="none" stroke="#ffedd5" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="98" cy="40" r="14" fill="#fed7aa" stroke="#9a3412" stroke-width="2.2"/>
+            <circle cx="103" cy="39" r="2" fill="#1e293b"/>
+            <path d="M100,45 Q104,48 107,44" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="98" cy="29" rx="22" ry="5" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+            <path d="M84,29 C84,17 112,17 112,29 Z" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+            <rect x="85" y="25" width="26" height="3.5" fill="#dc2626"/>
+            <path d="M104,64 L125,70 L132,63" fill="none" stroke="#fed7aa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M104,64 L117,67" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round"/>
+          </g>
+
+          <line id="fishingRod" x1="122" y1="73" x2="188" y2="28" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="132" cy="67" r="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+
+          <path d="M25,88 L185,88 L166,118 C162,124 154,126 145,126 L62,126 C53,126 45,124 41,118 Z" fill="#b45309" stroke="#451a03" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M31,96 L179,96" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+          <path d="M38,108 L172,108" stroke="#78350f" stroke-width="2"/>
+          <path d="M46,74 L66,74 L63,88 L49,88 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+          <ellipse cx="56" cy="74" rx="10" ry="2.5" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <!-- Ombak Permukaan Air -->
+      <div class="absolute bottom-0 left-0 w-[200%] h-5 overflow-hidden z-10 pointer-events-none">
+        <svg class="wave-strip w-full h-full" viewBox="0 0 1200 30" preserveAspectRatio="none">
+          <path d="M0,15 Q30,2 60,15 T120,15 T180,15 T240,15 T300,15 T360,15 T420,15 T480,15 T540,15 T600,15 T660,15 T720,15 T780,15 T840,15 T900,15 T960,15 T1020,15 T1080,15 T1140,15 T1200,15 L1200,30 L0,30 Z" fill="#0284c7"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Area Bawah Laut -->
+    <div id="underwaterArea" class="relative w-full flex-1 bg-gradient-to-b from-sky-600 via-blue-700 to-indigo-950 overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none opacity-25 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-200 via-transparent to-transparent"></div>
+      <canvas id="oceanCanvas"></canvas>
+
+      <div id="touchHintBanner" class="hint-pulse pointer-events-none absolute bottom-11 left-1/2 z-10 bg-white/95 backdrop-blur-sm text-sky-950 px-4 py-2 rounded-full shadow-lg border-2 border-amber-300 flex items-center gap-2 text-xs sm:text-sm font-extrabold whitespace-nowrap">
+        <span class="text-base sm:text-lg">👆</span>
+        <span>Sentuh ikan yang berenang untuk memancing soal!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER KREDIT PENCIPTA ==================== -->
+  <footer class="fixed bottom-0 left-0 right-0 z-50 py-1.5 px-3 text-center pointer-events-none select-none bg-gradient-to-t from-amber-50/90 via-emerald-50/80 to-transparent">
+    <p class="text-[11px] sm:text-xs font-sans font-semibold tracking-wide text-slate-600">
+      Created by Joko W © GMES English Jogja
+    </p>
+  </footer>
+
+  <!-- ==================== HEADER HUD ATAS ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-30 p-2 sm:p-3.5 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <div class="bg-white/95 backdrop-blur-md px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-md border-2 border-sky-200 flex items-center gap-2">
+        <span class="text-xl sm:text-2xl">🎣</span>
+        <div>
+          <h1 class="font-display text-sm sm:text-lg font-bold text-sky-900 leading-tight">Fishing Quest Edu</h1>
+          <p class="text-[10px] sm:text-xs font-bold text-sky-600 leading-none">Name of Place (25 Soal)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2.5 pointer-events-auto">
+      <div class="bg-emerald-500 text-white px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-md border-2 border-emerald-300 flex items-center gap-1.5">
+        <span class="text-sm sm:text-lg">🏛️</span>
+        <div class="text-right">
+          <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider opacity-90 leading-none">Soal</div>
+          <div class="font-display text-sm sm:text-xl font-bold leading-tight">
+            <span id="hudQuestionProgress">1</span><span class="text-xs sm:text-sm opacity-90">/25</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-amber-400 text-amber-950 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-md border-2 border-amber-200 flex items-center gap-1.5">
+        <span class="text-sm sm:text-lg">⭐</span>
+        <div class="text-right">
+          <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider opacity-80 leading-none">Skor</div>
+          <div id="hudScore" class="font-display text-sm sm:text-xl font-bold leading-tight">0</div>
+        </div>
+      </div>
+
+      <button id="btnAudioToggle" type="button" aria-label="Suara" title="Suara" class="btn-tactile w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/95 hover:bg-white text-sky-800 shadow-md border-2 border-sky-200 flex items-center justify-center text-lg sm:text-2xl cursor-pointer">
+        🔊
+      </button>
+
+      <button id="btnQuickRestart" type="button" aria-label="Ulang Permainan" title="Ulang Permainan" class="btn-tactile w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white shadow-md border-2 border-rose-300 flex items-center justify-center text-base sm:text-xl cursor-pointer">
+        🔄
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MODAL LAYAR MULAI ==================== -->
+  <div id="startModal" class="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop bg-white w-full max-w-md max-h-[85dvh] rounded-3xl shadow-2xl border-4 border-sky-300 flex flex-col overflow-hidden text-center">
+      <div class="bg-gradient-to-r from-sky-500 via-cyan-500 to-blue-600 p-4 sm:p-6 text-white shrink-0">
+        <div class="text-4xl sm:text-5xl mb-1.5 drop-shadow">🎣🏥🏫</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-wide">Fishing Quest Edu</h2>
+        <p class="text-sky-100 font-bold text-xs sm:text-sm mt-1">Name of Place / Nama Tempat dalam Bahasa Inggris</p>
+      </div>
+      <div class="quiz-scroll p-4 sm:p-6 space-y-4 overflow-y-auto">
+        <div class="bg-sky-50 rounded-2xl p-3.5 sm:p-4 text-left border-2 border-sky-100 space-y-2.5 text-xs sm:text-sm text-slate-700 font-semibold">
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg sm:text-xl leading-none">👆</span>
+            <span><strong>Sentuh Ikan:</strong> Ketuk ikan yang berenang di laut untuk melempar kail pancing.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg sm:text-xl leading-none">🗺️</span>
+            <span><strong>25 Soal Name of Place:</strong> Tebak nama tempat dalam bahasa Inggris berdasarkan petunjuk aktivitas dan fungsinya.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg sm:text-xl leading-none">🏆</span>
+            <span><strong>Kumpulkan Skor:</strong> Setiap jawaban benar bernilai <strong>+4 poin</strong> (Maksimal 100).</span>
+          </div>
+        </div>
+
+        <button id="btnStartGame" type="button" class="btn-tactile w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-display text-xl sm:text-2xl font-bold shadow-[0_5px_0_#b45309] border-2 border-amber-200 cursor-pointer flex items-center justify-center gap-2">
+          <span>Mulai Memancing</span>
+          <span>🎣</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KUIS & UMPAN BALIK ==================== -->
+  <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-pop bg-white w-full max-w-xl max-h-[85dvh] rounded-3xl shadow-2xl border-4 border-sky-300 flex flex-col overflow-hidden">
+
+      <div class="bg-gradient-to-r from-sky-600 to-blue-700 px-4 py-3 sm:px-6 sm:py-4 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span id="quizFishIcon" class="text-2xl sm:text-3xl bg-white/20 p-1.5 rounded-xl">🐠</span>
+          <div>
+            <span id="quizCategoryBadge" class="inline-block text-[11px] sm:text-xs font-extrabold uppercase tracking-wider bg-amber-400 text-amber-950 px-2.5 py-0.5 rounded-full">
+              Name of Place
+            </span>
+            <h3 class="font-display text-base sm:text-lg font-bold mt-0.5">
+              Soal ke-<span id="quizNumber">1</span> dari 25
+            </h3>
+          </div>
+        </div>
+        <div class="text-right bg-white/15 px-3 py-1 rounded-xl">
+          <div class="text-[10px] uppercase font-bold opacity-85">Nilai</div>
+          <div class="font-display text-sm sm:text-base font-bold text-amber-300">+4 Poin</div>
+        </div>
+      </div>
+
+      <div class="quiz-scroll p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div class="bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-4 sm:p-5">
+          <p id="quizQuestionText" class="text-slate-800 text-base sm:text-xl font-extrabold leading-snug">
+            People borrow and read books quietly in a ____.
+          </p>
+          <p id="quizQuestionTranslation" class="text-red-600 italic text-sm sm:text-base font-bold mt-1.5 leading-snug">
+            Orang-orang meminjam dan membaca buku dengan tenang di sebuah ____.
+          </p>
+          <p class="text-xs sm:text-sm text-sky-700 font-bold mt-2">
+            Pilih nama tempat dalam bahasa Inggris yang paling tepat!
+          </p>
+        </div>
+
+        <div id="quizOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
+
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 border-2 space-y-2 transition-all">
+          <div class="flex items-center gap-2.5">
+            <span id="feedbackEmoji" class="text-2xl sm:text-3xl">🎉</span>
+            <div>
+              <h4 id="feedbackTitle" class="font-display text-lg sm:text-xl font-bold leading-tight">
+                Benar! Ikan Berhasil Ditangkap!
+              </h4>
+              <p id="feedbackSubtitle" class="text-xs sm:text-sm font-bold opacity-90">
+                Kamu mendapatkan +4 poin!
+              </p>
+            </div>
+          </div>
+          <div class="bg-white/85 rounded-xl p-3 text-xs sm:text-sm text-slate-800 font-semibold leading-relaxed border border-black/5">
+            <span class="font-extrabold text-sky-800">💡 Penjelasan: </span>
+            <span id="feedbackExplanation">...</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizFooter" class="hidden px-4 py-3 sm:px-6 sm:py-4 bg-slate-50 border-t border-slate-200 shrink-0">
+        <button id="btnContinueFishing" type="button" class="btn-tactile w-full py-3.5 sm:py-4 px-6 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-display text-lg sm:text-xl font-bold shadow-[0_4px_0_#065f46] cursor-pointer flex items-center justify-center gap-2">
+          <span>Lanjut Memancing</span>
+          <span>🎣</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI ULANG ==================== -->
+  <div id="confirmRestartModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop bg-white w-full max-w-sm rounded-3xl shadow-2xl border-4 border-rose-300 p-6 text-center space-y-4">
+      <div class="text-4xl">🔄</div>
+      <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Ulangi Permainan?</h3>
+      <p class="text-sm sm:text-base text-slate-600 font-semibold">
+        Skor saat ini akan direset ke 0 dan 25 soal akan diacak kembali.
+      </p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button id="btnCancelRestart" type="button" class="btn-tactile py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-base cursor-pointer">
+          Batal
+        </button>
+        <button id="btnConfirmRestart" type="button" class="btn-tactile py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-base shadow-[0_4px_0_#9f1239] cursor-pointer">
+          Ya, Ulangi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL HASIL AKHIR ==================== -->
+  <div id="endModal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop bg-white w-full max-w-md max-h-[85dvh] rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col overflow-hidden text-center">
+      <div class="bg-gradient-to-br from-amber-400 via-orange-400 to-amber-500 p-4 sm:p-6 text-amber-950 shrink-0">
+        <div id="endTrophyEmoji" class="text-5xl sm:text-6xl mb-1 drop-shadow">🏆</div>
+        <h2 class="font-display text-xl sm:text-3xl font-bold">Hasil Petualangan Memancing</h2>
+        <div id="endRankBadge" class="inline-block mt-2 px-4 py-1 rounded-full bg-white/90 text-amber-900 font-display text-sm sm:text-base font-bold shadow-xs">
+          Grand Master Angler
+        </div>
+      </div>
+
+      <div class="quiz-scroll p-4 sm:p-6 space-y-4 overflow-y-auto">
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Skor Akhir Kamu</div>
+          <div class="font-display text-5xl sm:text-6xl font-bold text-sky-900 my-1">
+            <span id="endFinalScore">100</span><span class="text-2xl text-sky-500">/100</span>
+          </div>
+          <p id="endMotivationText" class="text-xs sm:text-sm text-slate-700 font-bold mt-1">
+            Luar biasa! Pemahaman kosakata nama tempat bahasa Inggris kamu sangat mengesankan!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+            <div class="text-2xl">🐟</div>
+            <div class="font-display text-2xl font-bold text-emerald-700" id="endCorrectCount">0</div>
+            <div class="text-xs font-extrabold text-emerald-800">Ikan Tertangkap (Benar)</div>
+          </div>
+          <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3">
+            <div class="text-2xl">💨</div>
+            <div class="font-display text-2xl font-bold text-rose-600" id="endWrongCount">0</div>
+            <div class="text-xs font-extrabold text-rose-800">Ikan Lepas (Salah)</div>
+          </div>
+        </div>
+
+        <button id="btnPlayAgain" type="button" class="btn-tactile w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-500 hover:to-blue-700 text-white font-display text-xl sm:text-2xl font-bold shadow-[0_5px_0_#1e3a8a] border-2 border-sky-200 cursor-pointer flex items-center justify-center gap-2">
+          <span>Main Ulang</span>
+          <span>🔄</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT GAME LOGIC & AUDIO ==================== -->
+  <script>
+    const QUESTION_BANK = [
+      {
+        category: "Public Place",
+        question: "People borrow and read books quietly in a ____.",
+        translation: "Orang-orang meminjam dan membaca buku dengan tenang di sebuah ____.",
+        options: ["Library", "Stadium", "Harbor", "Bakery"],
+        correctIndex: 0,
+        explanation: "'Library' berarti perpustakaan, tempat membaca dan meminjam buku."
+      },
+      {
+        category: "Health Place",
+        question: "Sick people go to a ____ to get medical treatment from doctors and nurses.",
+        translation: "Orang sakit pergi ke sebuah ____ untuk mendapatkan perawatan medis dari dokter dan perawat.",
+        options: ["Hospital", "Cinema", "Museum", "Zoo"],
+        correctIndex: 0,
+        explanation: "'Hospital' berarti rumah sakit, fasilitas kesehatan untuk merawat pasien."
+      },
+      {
+        category: "Travel Place",
+        question: "Passengers wait for airplanes and check in luggage at an ____.",
+        translation: "Penumpang menunggu pesawat terbang dan mendaftarkan bagasi di sebuah ____.",
+        options: ["Airport", "Post Office", "Bank", "Park"],
+        correctIndex: 0,
+        explanation: "'Airport' berarti bandar udara atau bandara, tempat keberangkatan dan kedatangan pesawat."
+      },
+      {
+        category: "Transport Place",
+        question: "Trains stop on the tracks so passengers can get on and off at a ____.",
+        translation: "Kereta api berhenti di rel agar penumpang bisa naik dan turun di sebuah ____.",
+        options: ["Railway Station", "Pharmacy", "Aquarium", "Restaurant"],
+        correctIndex: 0,
+        explanation: "'Railway Station' berarti stasiun kereta api."
+      },
+      {
+        category: "Service Place",
+        question: "We send letters, stamps, and packages at a ____.",
+        translation: "Kita mengirim surat, perangko, dan paket di sebuah ____.",
+        options: ["Post Office", "Stadium", "Hotel", "Market"],
+        correctIndex: 0,
+        explanation: "'Post Office' berarti kantor pos, tempat layanan pengiriman surat dan paket."
+      },
+      {
+        category: "Finance Place",
+        question: "People save money, withdraw cash, and transfer funds safely at a ____.",
+        translation: "Orang-orang menyimpan uang, menarik tunai, dan mentransfer dana dengan aman di sebuah ____.",
+        options: ["Bank", "Zoo", "Bakery", "Police Station"],
+        correctIndex: 0,
+        explanation: "'Bank' berarti bank, lembaga keuangan tempat menyimpan dan mengelola uang."
+      },
+      {
+        category: "Shopping Place",
+        question: "You can buy groceries, vegetables, drinks, and household items in a large ____.",
+        translation: "Kamu dapat membeli bahan makanan, sayuran, minuman, dan barang rumah tangga di sebuah ____ yang besar.",
+        options: ["Supermarket", "Fire Station", "Museum", "Court"],
+        correctIndex: 0,
+        explanation: "'Supermarket' berarti swalayan atau supermarket."
+      },
+      {
+        category: "Food Place",
+        question: "Fresh bread, cakes, and pastries smell delicious inside a ____.",
+        translation: "Roti segar, kue, dan pastri beraroma lezat di dalam sebuah ____.",
+        options: ["Bakery", "Harbor", "University", "Bus Terminal"],
+        correctIndex: 0,
+        explanation: "'Bakery' berarti toko roti."
+      },
+      {
+        category: "Health Place",
+        question: "We buy medicine and health supplements at a ____.",
+        translation: "Kita membeli obat-obatan dan suplemen kesehatan di sebuah ____.",
+        options: ["Pharmacy", "Cinema", "Park", "Stadium"],
+        correctIndex: 0,
+        explanation: "'Pharmacy' berarti apotek, tempat menjual obat dan perlengkapan kesehatan."
+      },
+      {
+        category: "Culture Place",
+        question: "Visitors look at historical artifacts, paintings, and sculptures in a ____.",
+        translation: "Pengunjung melihat artefak bersejarah, lukisan, dan patung di sebuah ____.",
+        options: ["Museum", "Market", "Hotel", "Post Office"],
+        correctIndex: 0,
+        explanation: "'Museum' berarti museum, tempat menyimpan dan memamerkan benda bersejarah atau seni."
+      },
+      {
+        category: "Recreation Place",
+        question: "Children see lions, elephants, giraffes, and monkeys at a ____.",
+        translation: "Anak-anak melihat singa, gajah, jerapah, dan monyet di sebuah ____.",
+        options: ["Zoo", "Bank", "Library", "Pharmacy"],
+        correctIndex: 0,
+        explanation: "'Zoo' berarti kebun binatang."
+      },
+      {
+        category: "Entertainment Place",
+        question: "People watch movies on a big screen with popcorn in a ____.",
+        translation: "Orang-orang menonton film di layar lebar sambil makan berondong jagung di sebuah ____.",
+        options: ["Cinema", "Hospital", "Fire Station", "University"],
+        correctIndex: 0,
+        explanation: "'Cinema' berarti bioskop."
+      },
+      {
+        category: "Sports Place",
+        question: "Thousands of spectators cheer for football matches in a large ____.",
+        translation: "Ribuan penonton bersorak mendukung pertandingan sepak bola di sebuah ____ yang besar.",
+        options: ["Stadium", "Bakery", "Post Office", "Aquarium"],
+        correctIndex: 0,
+        explanation: "'Stadium' berarti stadion olahraga."
+      },
+      {
+        category: "Security Place",
+        question: "Police officers protect citizens and keep public order at a ____.",
+        translation: "Petugas polisi melindungi warga dan menjaga ketertiban umum di sebuah ____.",
+        options: ["Police Station", "Restaurant", "Park", "Zoo"],
+        correctIndex: 0,
+        explanation: "'Police Station' berarti kantor polisi."
+      },
+      {
+        category: "Emergency Place",
+        question: "Fire trucks and firefighters stand by to respond to emergencies at a ____.",
+        translation: "Mobil pemadam kebakaran dan petugas pemadam bersiaga menghadapi keadaan darurat di sebuah ____.",
+        options: ["Fire Station", "Supermarket", "Museum", "Hotel"],
+        correctIndex: 0,
+        explanation: "'Fire Station' berarti kantor atau pos pemadam kebakaran."
+      },
+      {
+        category: "Worship Place",
+        question: "Muslims gather to pray together, especially on Fridays, at a ____.",
+        translation: "Umat Islam berkumpul untuk salat berjamaah, terutama pada hari Jumat, di sebuah ____.",
+        options: ["Mosque", "Cinema", "Bank", "Stadium"],
+        correctIndex: 0,
+        explanation: "'Mosque' berarti masjid, tempat ibadah umat Islam."
+      },
+      {
+        category: "Maritime Place",
+        question: "Ships and boats dock, load cargo, and unload passengers at a ____.",
+        translation: "Kapal dan perahu berlabuh, memuat kargo, serta menurunkan penumpang di sebuah ____.",
+        options: ["Harbor", "Library", "Pharmacy", "Bakery"],
+        correctIndex: 0,
+        explanation: "'Harbor' berarti pelabuhan."
+      },
+      {
+        category: "Transport Place",
+        question: "Intercity buses depart and arrive for travelers at a ____.",
+        translation: "Bus antarkota berangkat dan tiba bagi para pelancong di sebuah ____.",
+        options: ["Bus Terminal", "Zoo", "Museum", "Court"],
+        correctIndex: 0,
+        explanation: "'Bus Terminal' berarti terminal bus."
+      },
+      {
+        category: "Accommodation Place",
+        question: "Tourists rent clean rooms to stay overnight while traveling at a ____.",
+        translation: "Wisatawan menyewa kamar yang bersih untuk menginap saat bepergian di sebuah ____.",
+        options: ["Hotel", "Fire Station", "Post Office", "Supermarket"],
+        correctIndex: 0,
+        explanation: "'Hotel' berarti hotel, tempat menginap bagi wisatawan atau tamu."
+      },
+      {
+        category: "Outdoor Place",
+        question: "Families walk, jog, and relax under green trees in a city ____.",
+        translation: "Keluarga berjalan kaki, berlari santai, dan bersantai di bawah pepohonan hijau di sebuah ____ kota.",
+        options: ["Park", "Bank", "Police Station", "Cinema"],
+        correctIndex: 0,
+        explanation: "'Park' berarti taman."
+      },
+      {
+        category: "Dining Place",
+        question: "Customers order food and drinks from a waiter and eat at a ____.",
+        translation: "Pelanggan memesan makanan dan minuman kepada pelayan lalu makan di sebuah ____.",
+        options: ["Restaurant", "Harbor", "Library", "Mosque"],
+        correctIndex: 0,
+        explanation: "'Restaurant' berarti restoran atau rumah makan."
+      },
+      {
+        category: "Education Place",
+        question: "College students study majors and earn degrees at a ____.",
+        translation: "Mahasiswa mempelajari jurusan dan meraih gelar akademik di sebuah ____.",
+        options: ["University", "Bakery", "Zoo", "Bus Terminal"],
+        correctIndex: 0,
+        explanation: "'University' berarti universitas atau perguruan tinggi."
+      },
+      {
+        category: "Trading Place",
+        question: "Sellers and buyers bargain for fresh fish, spices, and fruits at a traditional ____.",
+        translation: "Penjual dan pembeli menawar ikan segar, rempah-rempah, dan buah di sebuah ____ tradisional.",
+        options: ["Market", "Hospital", "Stadium", "Airport"],
+        correctIndex: 0,
+        explanation: "'Market' berarti pasar, tempat jual beli barang."
+      },
+      {
+        category: "Legal Place",
+        question: "Judges, lawyers, and witnesses attend legal trials inside a ____.",
+        translation: "Hakim, pengacara, dan saksi menghadiri persidangan hukum di dalam sebuah ____.",
+        options: ["Court", "Park", "Hotel", "Pharmacy"],
+        correctIndex: 0,
+        explanation: "'Court' (Courthouse) berarti pengadilan, tempat sidang hukum berlangsung."
+      },
+      {
+        category: "Marine Place",
+        question: "Visitors observe colorful fish, sharks, and sea turtles in glass tanks at an ____.",
+        translation: "Pengunjung mengamati ikan warna-warni, hiu, dan penyu di tangki kaca di sebuah ____.",
+        options: ["Aquarium", "Post Office", "University", "Police Station"],
+        correctIndex: 0,
+        explanation: "'Aquarium' berarti akuarium raksasa atau taman biota laut."
+      }
+    ];
+
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playCastHook() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.18);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
+      playSplash() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.22;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.Q.value = 1.2;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playCorrect() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.08;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        });
+      }
+
+      playWrong() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = [260, 210];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.14;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        });
+      }
+
+      playVictory() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const melody = [523.25, 659.25, 783.99, 659.25, 783.99, 1046.50];
+        const times = [0, 0.1, 0.2, 0.32, 0.44, 0.58];
+        melody.forEach((freq, i) => {
+          const now = this.ctx.currentTime + times[i];
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    const FISH_PALETTES = [
+      { body: '#ff6b6b', fin: '#ffa8a8', stripe: '#ffe3e3', eye: '#1e293b', emoji: '🐠' },
+      { body: '#f59e0b', fin: '#fde047', stripe: '#fffbeb', eye: '#1e293b', emoji: '🐡' },
+      { body: '#10b981', fin: '#6ee7b7', stripe: '#ecfdf5', eye: '#1e293b', emoji: '🐟' },
+      { body: '#ec4899', fin: '#f9a8d4', stripe: '#fdf2f8', eye: '#1e293b', emoji: '🐠' },
+      { body: '#8b5cf6', fin: '#c4b5fd', stripe: '#f5f3ff', eye: '#1e293b', emoji: '🐟' },
+      { body: '#06b6d4', fin: '#67e8f9', stripe: '#ecfeff', eye: '#1e293b', emoji: '🐡' },
+      { body: '#f97316', fin: '#fdba74', stripe: '#ffffff', eye: '#1e293b', emoji: '🐠' }
+    ];
+
+    const gameState = {
+      questions: [],
+      currentQuestionIndex: 0,
+      currentShuffledOptions: [],
+      score: 0,
+      caughtCount: 0,
+      wrongCount: 0,
+      answeredCount: 0,
+      isModalOpen: false,
+      isGameStarted: false,
+      lastAnswerWasCorrect: false,
+      fishes: [],
+      bubbles: [],
+      splashes: [],
+      ripples: [],
+      seaweeds: [],
+      corals: [],
+      hook: {
+        active: false,
+        x: 0,
+        y: 0,
+        targetX: 0,
+        targetY: 0,
+        state: 'idle',
+        caughtFish: null
+      },
+      selectedFish: null
+    };
+
+    const canvas = document.getElementById('oceanCanvas');
+    const ctx = canvas.getContext('2d');
+    const underwaterArea = document.getElementById('underwaterArea');
+
+    const hudScore = document.getElementById('hudScore');
+    const hudQuestionProgress = document.getElementById('hudQuestionProgress');
+    const touchHintBanner = document.getElementById('touchHintBanner');
+
+    const startModal = document.getElementById('startModal');
+    const quizModal = document.getElementById('quizModal');
+    const endModal = document.getElementById('endModal');
+    const confirmRestartModal = document.getElementById('confirmRestartModal');
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function resizeCanvas() {
+      const rect = underwaterArea.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      initOceanDecorations(rect.width, rect.height);
+    }
+
+    function initOceanDecorations(width, height) {
+      gameState.seaweeds = [];
+      const swCount = Math.max(8, Math.floor(width / 65));
+      for (let i = 0; i < swCount; i++) {
+        gameState.seaweeds.push({
+          x: (width / swCount) * i + Math.random() * 35,
+          height: 45 + Math.random() * 55,
+          segments: 5,
+          phase: Math.random() * Math.PI * 2,
+          color: i % 2 === 0 ? '#059669' : '#047857'
+        });
+      }
+
+      gameState.corals = [];
+      const coralColors = ['#f43f5e', '#fb923c', '#a855f7', '#ec4899', '#facc15'];
+      const coralCount = Math.max(5, Math.floor(width / 120));
+      for (let i = 0; i < coralCount; i++) {
+        gameState.corals.push({
+          x: (width / coralCount) * i + 25 + Math.random() * 45,
+          size: 16 + Math.random() * 14,
+          color: coralColors[i % coralColors.length]
+        });
+      }
+    }
+
+    function spawnFishes() {
+      const rect = underwaterArea.getBoundingClientRect();
+      const w = rect.width || window.innerWidth;
+      const h = rect.height || window.innerHeight * 0.72;
+
+      gameState.fishes = [];
+      const activePoolSize = Math.min(10, 25 - gameState.answeredCount);
+      for (let i = 0; i < activePoolSize; i++) {
+        gameState.fishes.push(createFish(w, h, true));
+      }
+    }
+
+    function createFish(areaW, areaH, randomX = false) {
+      const palette = FISH_PALETTES[Math.floor(Math.random() * FISH_PALETTES.length)];
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const isMobile = areaW < 640;
+      const baseScale = isMobile ? (0.9 + Math.random() * 0.35) : (1.05 + Math.random() * 0.45);
+      const speed = (isMobile ? 45 : 65) + Math.random() * 55;
+
+      const minY = 55;
+      const maxY = Math.max(minY + 40, areaH - 70);
+      const y = minY + Math.random() * (maxY - minY);
+
+      const x = randomX
+        ? 50 + Math.random() * Math.max(100, areaW - 100)
+        : (dir === 1 ? -65 : areaW + 65);
+
+      return {
+        id: Math.random().toString(36).substring(2, 11),
+        x,
+        y,
+        baseY: y,
+        dir,
+        speed,
+        scale: baseScale,
+        palette,
+        swimPhase: Math.random() * Math.PI * 2,
+        wobbleFreq: 1.8 + Math.random() * 1.4,
+        wobbleAmp: 5 + Math.random() * 7,
+        hooked: false
+      };
+    }
+
+    function initBubbles() {
+      const rect = underwaterArea.getBoundingClientRect();
+      const w = rect.width || window.innerWidth;
+      const h = rect.height || window.innerHeight * 0.72;
+      gameState.bubbles = [];
+      for (let i = 0; i < 24; i++) {
+        gameState.bubbles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 2 + Math.random() * 5,
+          speed: 22 + Math.random() * 35,
+          wobble: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function resetGame() {
+      gameState.questions = shuffleArray(QUESTION_BANK);
+      gameState.currentQuestionIndex = 0;
+      gameState.currentShuffledOptions = [];
+      gameState.score = 0;
+      gameState.caughtCount = 0;
+      gameState.wrongCount = 0;
+      gameState.answeredCount = 0;
+      gameState.isModalOpen = false;
+      gameState.selectedFish = null;
+      gameState.splashes = [];
+      gameState.ripples = [];
+      gameState.hook = {
+        active: false,
+        x: 0,
+        y: 0,
+        targetX: 0,
+        targetY: 0,
+        state: 'idle',
+        caughtFish: null
+      };
+
+      updateHUD();
+      spawnFishes();
+      initBubbles();
+      touchHintBanner.classList.remove('hidden');
+    }
+
+    function updateHUD() {
+      hudScore.textContent = gameState.score;
+      const displayQuestionNum = Math.min(25, gameState.answeredCount + 1);
+      hudQuestionProgress.textContent = displayQuestionNum;
+    }
+
+    function createSplash(x, y, color = '#e0f2fe', count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 50 + Math.random() * 110;
+        gameState.splashes.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 30,
+          r: 3 + Math.random() * 4,
+          alpha: 1,
+          color
+        });
+      }
+      gameState.ripples.push({
+        x,
+        y,
+        r: 8,
+        maxR: 58,
+        alpha: 0.9
+      });
+    }
+
+    function showFloatingPoints(x, y, text, isPositive = true) {
+      const el = document.createElement('div');
+      el.className = `floating-score fixed z-30 font-display text-2xl sm:text-3xl font-bold px-3 py-1 rounded-full shadow-lg ${
+        isPositive ? 'bg-amber-400 text-amber-950 border-2 border-white' : 'bg-rose-500 text-white border-2 border-rose-200'
+      }`;
+      el.textContent = text;
+      const rect = underwaterArea.getBoundingClientRect();
+      el.style.left = `${Math.min(Math.max(20, rect.left + x - 35), window.innerWidth - 115)}px`;
+      el.style.top = `${Math.max(70, rect.top + y - 20)}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function getRodTipPosition() {
+      const areaRect = underwaterArea.getBoundingClientRect();
+      return {
+        x: areaRect.width / 2 + 65,
+        y: -12
+      };
+    }
+
+    function handleCanvasTap(clientX, clientY) {
+      if (!gameState.isGameStarted || gameState.isModalOpen) return;
+      if (gameState.hook.state !== 'idle') return;
+      if (gameState.answeredCount >= 25) return;
+
+      sfx.init();
+      const rect = canvas.getBoundingClientRect();
+      const tapX = clientX - rect.left;
+      const tapY = clientY - rect.top;
+
+      let closestFish = null;
+      let minDist = Infinity;
+
+      for (const fish of gameState.fishes) {
+        if (fish.hooked) continue;
+        const hitRadius = 62 * fish.scale;
+        const dx = tapX - fish.x;
+        const dy = tapY - fish.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist <= hitRadius && dist < minDist) {
+          minDist = dist;
+          closestFish = fish;
+        }
+      }
+
+      if (closestFish) {
+        touchHintBanner.classList.add('hidden');
+        sfx.playCastHook();
+
+        closestFish.hooked = true;
+        gameState.selectedFish = closestFish;
+
+        const rodTip = getRodTipPosition();
+        gameState.hook = {
+          active: true,
+          x: rodTip.x,
+          y: rodTip.y,
+          targetX: closestFish.x,
+          targetY: closestFish.y,
+          state: 'casting',
+          caughtFish: closestFish
+        };
+
+        createSplash(rodTip.x, 8, '#bae6fd', 10);
+      } else {
+        gameState.ripples.push({
+          x: tapX,
+          y: tapY,
+          r: 4,
+          maxR: 34,
+          alpha: 0.65
+        });
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handleCanvasTap(e.clientX, e.clientY);
+    }, { passive: false });
+
+    function openQuizForFish(fish) {
+      gameState.isModalOpen = true;
+      const qObj = gameState.questions[gameState.currentQuestionIndex];
+
+      document.getElementById('quizFishIcon').textContent = fish.palette.emoji;
+      document.getElementById('quizCategoryBadge').textContent = qObj.category;
+      document.getElementById('quizNumber').textContent = gameState.currentQuestionIndex + 1;
+      document.getElementById('quizQuestionText').textContent = qObj.question;
+      document.getElementById('quizQuestionTranslation').textContent = qObj.translation;
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const quizFooter = document.getElementById('quizFooter');
+      feedbackBox.classList.add('hidden');
+      quizFooter.classList.add('hidden');
+
+      const mappedOptions = qObj.options.map((text, originalIdx) => ({
+        text,
+        isCorrect: originalIdx === qObj.correctIndex
+      }));
+      gameState.currentShuffledOptions = shuffleArray(mappedOptions);
+
+      const optionsContainer = document.getElementById('quizOptionsContainer');
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      gameState.currentShuffledOptions.forEach((optItem, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'btn-tactile w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-sky-200 bg-white hover:bg-sky-50 active:bg-sky-100 text-slate-800 font-bold text-base sm:text-lg shadow-xs flex items-center gap-3 cursor-pointer transition-all';
+        btn.innerHTML = `
+          <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-100 text-sky-800 font-display font-bold flex items-center justify-center shrink-0 text-base sm:text-lg border border-sky-200">
+            ${letters[idx]}
+          </span>
+          <span class="leading-snug">${optItem.text}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswerSelection(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      quizModal.classList.remove('hidden');
+    }
+
+    function handleAnswerSelection(selectedIdx) {
+      const qObj = gameState.questions[gameState.currentQuestionIndex];
+      const shuffledOpts = gameState.currentShuffledOptions;
+      const isCorrect = shuffledOpts[selectedIdx].isCorrect;
+      const correctOptionObj = shuffledOpts.find((o) => o.isCorrect);
+
+      const optionsContainer = document.getElementById('quizOptionsContainer');
+      const allButtons = optionsContainer.querySelectorAll('button');
+
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-sky-50', 'cursor-pointer');
+        btn.classList.add('cursor-default');
+
+        const badge = btn.querySelector('span:first-child');
+        if (shuffledOpts[idx].isCorrect) {
+          btn.classList.remove('border-sky-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+          badge.classList.remove('bg-sky-100', 'text-sky-800');
+          badge.classList.add('bg-emerald-500', 'text-white');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove('border-sky-200', 'bg-white');
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+          badge.classList.remove('bg-sky-100', 'text-sky-800');
+          badge.classList.add('bg-rose-500', 'text-white');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      gameState.answeredCount++;
+      gameState.currentQuestionIndex++;
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackEmoji = document.getElementById('feedbackEmoji');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackSubtitle = document.getElementById('feedbackSubtitle');
+      const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+      feedbackBox.classList.remove(
+        'hidden',
+        'bg-emerald-50',
+        'border-emerald-300',
+        'text-emerald-950',
+        'bg-rose-50',
+        'border-rose-300',
+        'text-rose-950'
+      );
+
+      if (isCorrect) {
+        sfx.playCorrect();
+        gameState.score += 4;
+        gameState.caughtCount++;
+
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+        feedbackEmoji.textContent = '🎉';
+        feedbackTitle.textContent = 'Benar! Ikan Berhasil Ditangkap!';
+        feedbackSubtitle.textContent = 'Kamu mendapatkan +4 poin!';
+        gameState.lastAnswerWasCorrect = true;
+      } else {
+        sfx.playWrong();
+        gameState.wrongCount++;
+
+        feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-950');
+        feedbackEmoji.textContent = '😅';
+        feedbackTitle.textContent = 'Ups! Ikan Lepas Berenang!';
+        feedbackSubtitle.textContent = `Jawaban yang tepat adalah "${correctOptionObj.text}".`;
+        gameState.lastAnswerWasCorrect = false;
+      }
+
+      feedbackExplanation.textContent = qObj.explanation;
+      updateHUD();
+
+      const btnContinue = document.getElementById('btnContinueFishing');
+      if (gameState.answeredCount >= 25) {
+        btnContinue.innerHTML = '<span>Lihat Hasil Akhir</span><span>🏆</span>';
+      } else {
+        btnContinue.innerHTML = '<span>Lanjut Memancing</span><span>🎣</span>';
+      }
+
+      document.getElementById('quizFooter').classList.remove('hidden');
+    }
+
+    function continueAfterQuiz() {
+      quizModal.classList.add('hidden');
+      gameState.isModalOpen = false;
+
+      const fish = gameState.selectedFish;
+      if (fish) {
+        if (gameState.lastAnswerWasCorrect) {
+          sfx.playSplash();
+          createSplash(fish.x, fish.y, '#fde047', 18);
+          showFloatingPoints(fish.x, fish.y, '+4 ⭐', true);
+          gameState.hook.state = 'reeling_win';
+        } else {
+          sfx.playSplash();
+          createSplash(fish.x, fish.y, '#fda4af', 12);
+          showFloatingPoints(fish.x, fish.y, 'Lepas! 💨', false);
+          fish.hooked = false;
+          fish.speed *= 1.45;
+          gameState.hook.state = 'reeling_empty';
+          gameState.hook.caughtFish = null;
+        }
+      }
+
+      if (gameState.answeredCount >= 25) {
+        setTimeout(() => {
+          showFinalResults();
+        }, 750);
+      }
+    }
+
+    function showFinalResults() {
+      sfx.playVictory();
+      const score = gameState.score;
+      document.getElementById('endFinalScore').textContent = score;
+      document.getElementById('endCorrectCount').textContent = gameState.caughtCount;
+      document.getElementById('endWrongCount').textContent = gameState.wrongCount;
+
+      const rankBadge = document.getElementById('endRankBadge');
+      const trophyEmoji = document.getElementById('endTrophyEmoji');
+      const motivationText = document.getElementById('endMotivationText');
+
+      if (score >= 92) {
+        trophyEmoji.textContent = '👑';
+        rankBadge.textContent = 'Grand Master Angler';
+        motivationText.textContent = 'Sempurna! Penguasaan kosakata nama tempat (Name of Place) bahasa Inggris kamu sangat luar biasa!';
+      } else if (score >= 76) {
+        trophyEmoji.textContent = '🏆';
+        rankBadge.textContent = 'Expert Fisher';
+        motivationText.textContent = 'Hebat sekali! Kamu sudah sangat mahir mengenal berbagai nama tempat dalam bahasa Inggris!';
+      } else if (score >= 56) {
+        trophyEmoji.textContent = '🎖️';
+        rankBadge.textContent = 'Skilled Angler';
+        motivationText.textContent = 'Bagus! Terus berlatih menghafal kosakata nama tempat bahasa Inggris agar makin jago!';
+      } else {
+        trophyEmoji.textContent = '🎣';
+        rankBadge.textContent = 'Junior Fisher';
+        motivationText.textContent = 'Semangat belajar! Ayo main ulang dan pelajari penjelasan di setiap soal untuk skor lebih tinggi!';
+      }
+
+      endModal.classList.remove('hidden');
+    }
+
+    function drawCoral(coral, height) {
+      ctx.save();
+      ctx.translate(coral.x, height - 22);
+      ctx.fillStyle = coral.color;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1.5;
+
+      const s = coral.size;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.25, 4);
+      ctx.lineTo(-s * 0.35, -s * 0.8);
+      ctx.arc(-s * 0.22, -s * 0.8, s * 0.14, Math.PI, 0);
+      ctx.lineTo(-s * 0.08, -s * 0.35);
+      ctx.lineTo(-s * 0.08, -s * 1.15);
+      ctx.arc(s * 0.06, -s * 1.15, s * 0.14, Math.PI, 0);
+      ctx.lineTo(s * 0.2, -s * 0.45);
+      ctx.lineTo(s * 0.32, -s * 0.85);
+      ctx.arc(s * 0.44, -s * 0.85, s * 0.13, Math.PI, 0);
+      ctx.lineTo(s * 0.35, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSeaweed(sw, height, time) {
+      ctx.save();
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sw.x, height - 18);
+
+      const segH = sw.height / sw.segments;
+      for (let i = 1; i <= sw.segments; i++) {
+        const sway = Math.sin(time * 2 + sw.phase + i * 0.7) * (i * 2.5);
+        ctx.lineTo(sw.x + sway, height - 18 - segH * i);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFish(fish, time) {
+      ctx.save();
+      ctx.translate(fish.x, fish.y);
+
+      if (fish.hooked && gameState.hook.state === 'reeling_win') {
+        ctx.rotate(fish.dir === 1 ? -0.65 : 0.65);
+      }
+
+      ctx.scale(fish.dir * fish.scale, fish.scale);
+
+      const tailWag = Math.sin(time * 9 + fish.swimPhase) * 6;
+      const p = fish.palette;
+
+      ctx.fillStyle = p.fin;
+      ctx.beginPath();
+      ctx.moveTo(-24, 0);
+      ctx.lineTo(-40, -13 + tailWag * 0.6);
+      ctx.quadraticCurveTo(-34, 0, -40, 13 + tailWag * 0.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = p.fin;
+      ctx.beginPath();
+      ctx.moveTo(-6, -14);
+      ctx.quadraticCurveTo(2, -25, 10, -13);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-4, 14);
+      ctx.quadraticCurveTo(2, 22, 8, 13);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = p.body;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 27, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = p.stripe;
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath();
+      ctx.ellipse(-3, 0, 4, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(14, -4, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = p.eye;
+      ctx.beginPath();
+      ctx.arc(15.5, -4, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(16.3, -5, 1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(19, 3, 4, 0.2, Math.PI * 0.85);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawFishingLineAndHook() {
+      const hook = gameState.hook;
+      if (!hook.active && hook.state === 'idle') return;
+
+      const rodTip = getRodTipPosition();
+
+      ctx.save();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(rodTip.x, rodTip.y);
+      ctx.lineTo(hook.x, hook.y);
+      ctx.stroke();
+
+      const bobberX = rodTip.x + (hook.x - rodTip.x) * 0.12;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(bobberX, 6, 5.5, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bobberX, 6, 5.5, 0, Math.PI);
+      ctx.fill();
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(hook.x, hook.y + 5, 6, 0, Math.PI * 1.25);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    let lastTimestamp = 0;
+
+    function gameLoop(timestamp) {
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+      const timeSec = timestamp / 1000;
+
+      const rect = underwaterArea.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const sandGrad = ctx.createLinearGradient(0, h - 38, 0, h);
+      sandGrad.addColorStop(0, 'rgba(217, 119, 6, 0.35)');
+      sandGrad.addColorStop(1, 'rgba(180, 83, 9, 0.78)');
+      ctx.fillStyle = sandGrad;
+      ctx.fillRect(0, h - 26, w, 26);
+
+      for (const coral of gameState.corals) {
+        drawCoral(coral, h);
+      }
+      for (const sw of gameState.seaweeds) {
+        drawSeaweed(sw, h, timeSec);
+      }
+
+      for (const b of gameState.bubbles) {
+        b.y -= b.speed * dt;
+        b.x += Math.sin(timeSec * 2 + b.wobble) * 12 * dt;
+        if (b.y < -10) {
+          b.y = h + 10;
+          b.x = Math.random() * w;
+        }
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.18)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = gameState.fishes.length - 1; i >= 0; i--) {
+        const fish = gameState.fishes[i];
+
+        if (!fish.hooked) {
+          fish.x += fish.dir * fish.speed * dt;
+          fish.y = fish.baseY + Math.sin(timeSec * fish.wobbleFreq + fish.swimPhase) * fish.wobbleAmp;
+
+          if (fish.dir === 1 && fish.x > w + 75) {
+            fish.x = -75;
+            fish.baseY = 55 + Math.random() * Math.max(40, h - 125);
+          } else if (fish.dir === -1 && fish.x < -75) {
+            fish.x = w + 75;
+            fish.baseY = 55 + Math.random() * Math.max(40, h - 125);
+          }
+        }
+
+        drawFish(fish, timeSec);
+      }
+
+      const hook = gameState.hook;
+      const rodTip = getRodTipPosition();
+
+      if (hook.state === 'casting' && hook.caughtFish) {
+        hook.targetX = hook.caughtFish.x;
+        hook.targetY = hook.caughtFish.y;
+        const dx = hook.targetX - hook.x;
+        const dy = hook.targetY - hook.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 14) {
+          hook.x = hook.targetX;
+          hook.y = hook.targetY;
+          hook.state = 'holding';
+          createSplash(hook.x, hook.y, '#bae6fd', 12);
+          openQuizForFish(hook.caughtFish);
+        } else {
+          const castSpeed = 780;
+          hook.x += (dx / dist) * castSpeed * dt;
+          hook.y += (dy / dist) * castSpeed * dt;
+        }
+      } else if (hook.state === 'holding' && hook.caughtFish) {
+        hook.x = hook.caughtFish.x;
+        hook.y = hook.caughtFish.y;
+      } else if (hook.state === 'reeling_win') {
+        const dx = rodTip.x - hook.x;
+        const dy = rodTip.y - hook.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 18) {
+          if (hook.caughtFish) {
+            gameState.fishes = gameState.fishes.filter((f) => f.id !== hook.caughtFish.id);
+            const remainingToSpawn = 25 - gameState.answeredCount;
+            if (gameState.fishes.length < Math.min(10, remainingToSpawn)) {
+              gameState.fishes.push(createFish(w, h, false));
+            }
+          }
+          hook.state = 'idle';
+          hook.active = false;
+          hook.caughtFish = null;
+          gameState.selectedFish = null;
+        } else {
+          const reelSpeed = 620;
+          hook.x += (dx / dist) * reelSpeed * dt;
+          hook.y += (dy / dist) * reelSpeed * dt;
+          if (hook.caughtFish) {
+            hook.caughtFish.x = hook.x;
+            hook.caughtFish.y = hook.y;
+          }
+        }
+      } else if (hook.state === 'reeling_empty') {
+        const dx = rodTip.x - hook.x;
+        const dy = rodTip.y - hook.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 18) {
+          hook.state = 'idle';
+          hook.active = false;
+          gameState.selectedFish = null;
+        } else {
+          const reelSpeed = 720;
+          hook.x += (dx / dist) * reelSpeed * dt;
+          hook.y += (dy / dist) * reelSpeed * dt;
+        }
+      }
+
+      drawFishingLineAndHook();
+
+      for (let i = gameState.ripples.length - 1; i >= 0; i--) {
+        const rp = gameState.ripples[i];
+        rp.r += 65 * dt;
+        rp.alpha -= 1.2 * dt;
+        if (rp.alpha <= 0 || rp.r >= rp.maxR) {
+          gameState.ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(224, 242, 254, ${rp.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.45, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = gameState.splashes.length - 1; i >= 0; i--) {
+        const sp = gameState.splashes[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 260 * dt;
+        sp.alpha -= 1.6 * dt;
+
+        if (sp.alpha <= 0) {
+          gameState.splashes.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = sp.alpha;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    document.getElementById('btnStartGame').addEventListener('click', () => {
+      sfx.init();
+      sfx.playCastHook();
+      startModal.classList.add('hidden');
+      gameState.isGameStarted = true;
+      resetGame();
+    });
+
+    document.getElementById('btnContinueFishing').addEventListener('click', () => {
+      continueAfterQuiz();
+    });
+
+    document.getElementById('btnAudioToggle').addEventListener('click', (e) => {
+      sfx.init();
+      const isMuted = sfx.toggleMute();
+      e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('btnQuickRestart').addEventListener('click', () => {
+      if (!gameState.isGameStarted) return;
+      confirmRestartModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCancelRestart').addEventListener('click', () => {
+      confirmRestartModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnConfirmRestart').addEventListener('click', () => {
+      confirmRestartModal.classList.add('hidden');
+      quizModal.classList.add('hidden');
+      endModal.classList.add('hidden');
+      resetGame();
+    });
+
+    document.getElementById('btnPlayAgain').addEventListener('click', () => {
+      sfx.init();
+      sfx.playCastHook();
+      endModal.classList.add('hidden');
+      resetGame();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = () => {
+      resizeCanvas();
+      initBubbles();
+      spawnFishes();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
